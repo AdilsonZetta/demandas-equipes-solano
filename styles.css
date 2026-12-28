@@ -2262,3 +2262,176 @@ html.needs-login, html.needs-login body,
   .pad { grid-template-columns: repeat(3, 68px); gap: 14px 16px; }
   .pad button { width: 68px; height: 68px; border-radius: 34px; }
 }
+
+
+/* ==========================================================================
+   Layout compacto — letras, cartões, cabeçalho, login e espaçamentos menores
+   (celular e desktop). Camada só visual: cores e identidade Ujump Park mantidas.
+   ========================================================================== */
+
+/* Cabeçalho / marca */
+.brandbar { gap: 9px; padding: calc(7px + env(safe-area-inset-top)) 14px 7px; }
+.brandbar::after { bottom: -3px; height: 3px; }
+.brand-logo { width: 38px; }
+.brand-name { font-size: 15px; }
+.brand-kicker { margin-top: 2px; font-size: 9.5px; letter-spacing: 0.12em; }
+
+.topbar { padding: 14px 14px 0; }
+.progress { margin-bottom: 10px; }
+.progress-meta { margin-bottom: 5px; font-size: 11px; }
+.progress-track { height: 5px; }
+h1 { font-size: 24px; }
+.sub { margin-top: 4px; font-size: 13px; }
+#refresh { width: 32px; height: 32px; margin-top: 0; border-radius: 16px; }
+#refresh svg { width: 18px; height: 18px; }
+
+.push-banner { gap: 10px; margin: 10px 14px 0; padding: 8px 8px 8px 12px; border-radius: 12px; }
+.push-banner p { font-size: 12.5px; }
+.push-banner button { min-height: 30px; padding: 0 12px; border-radius: 10px; font-size: 12.5px; }
+
+/* Busca, filtros e abas */
+.subbar { padding: 12px 14px 0; }
+.field-label { margin-bottom: 5px; font-size: 10px; }
+.search input, .sheet-panel input, .sheet-panel textarea {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  font-size: 16px;
+}
+.sheet-panel select { min-height: 40px; padding: 0 12px; border-radius: 11px; font-size: 15px; }
+.updated { margin-top: 8px; font-size: 11px; }
+.banner, .hint, .result-meta, .approve-note { margin: 8px 14px 0; font-size: 12px; }
+.banner { padding: 9px 11px; }
+.result-meta.is-compact { margin: 6px 14px 0; font-size: 11px; }
+.ptr { font-size: 12px; }
+.ptr.show { padding: 6px 14px 0; }
+
+.list { gap: 6px; padding: 8px 14px 6px; }
+.filter-bar { gap: 6px; }
+.filter-select, .filter-select select, .filter-select::after { height: 34px; }
+.filter-select::after { line-height: 34px; font-size: 10px; }
+.filter-select select { padding: 0 18px 0 8px; font-size: 12px; }
+.filter-clear { height: 34px; font-size: 12px; }
+.chips-wrap { width: calc(100% + 28px); max-width: calc(100% + 28px); margin-left: -14px; margin-right: -14px; }
+.chips { gap: 6px; padding: 2px 14px 6px; scroll-padding-inline: 14px; }
+.chip-filter { height: 28px; padding: 0 11px; border-radius: 14px; font-size: 12px; }
+.back { min-height: 30px; margin-bottom: 6px; font-size: 13px; }
+
+/* Cartões de demanda, equipes e usuários */
+.group-label { margin: 10px 4px 2px; font-size: 10px; }
+.card { border-radius: 12px; }
+.card-main { padding: 10px 12px; }
+.card-top { gap: 5px; }
+.demand-id { font-size: 11.5px; }
+.badge, .chip-due { padding: 2px 6px; border-radius: 6px; font-size: 11px; }
+.title { margin-top: 6px; font-size: 15px; line-height: 1.25; }
+.meta, .detail { margin-top: 3px; font-size: 12.5px; line-height: 1.35; }
+.next-toggle { min-height: 34px; padding: 0 12px; font-size: 12.5px; }
+.chevron { width: 16px; height: 16px; }
+.next p { padding: 0 12px 10px; font-size: 12.5px; line-height: 1.4; }
+.actions { gap: 6px; padding: 0 12px 12px; }
+.btn-approve, .btn-reject, .btn-quiet, .btn-complete {
+  min-height: 38px;
+  border-radius: 11px;
+  font-size: 14px;
+}
+.btn-complete { width: calc(100% - 24px); margin: 2px 12px 12px; }
+.linkish { font-size: 12px; }
+.empty { gap: 6px; padding: 28px 12px; }
+.empty-title { font-size: 15px; }
+.retry { margin-top: 6px; min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13px; }
+.skeleton .sk { margin-top: 9px; }
+
+/* Tela de entrada (PIN) */
+.gate { padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+.gate::before {
+  width: min(320px, 100%);
+  height: 112px;
+  border-radius: 22px 22px 0 0;
+  background-size: auto 80px;
+  background-position: center 16px;
+}
+.gate h1, .gate .sub, .gate .pin-dots, .gate .login-status, .gate .pad, .gate .gate-wait, .gate .name-row, .gate .gate-name, .gate .login {
+  width: min(320px, 100%);
+}
+.gate h1 { padding: 2px 16px 0; font-size: 21px; }
+.gate .sub { padding: 4px 16px 0; font-size: 13px; }
+.gate .pin-dots { padding: 12px 16px 4px; }
+.pin-dots { gap: 12px; }
+.pin-dots i { width: 10px; height: 10px; border-radius: 5px; }
+.gate .login-status { padding: 4px 16px 0; font-size: 12.5px; }
+.login-status { min-height: 18px; }
+.gate .pad { padding: 8px 12px 16px; border-radius: 0 0 22px 22px; }
+.pad { grid-template-columns: repeat(3, 58px); gap: 10px 16px; }
+.pad button { width: 58px; height: 58px; border-radius: 29px; font-size: 23px; }
+.pad .pad-ghost { font-size: 18px; }
+.pad .pad-ok { font-size: 14px; }
+.gate-wait { margin-top: 12px; font-size: 12px; }
+.name-row { gap: 6px; margin-top: 16px; }
+.name-chip { height: 30px; padding: 0 11px; font-size: 13px; }
+.gate-name { margin-top: 16px; font-size: 10px; }
+.gate-name input, .login input { min-height: 40px; margin-top: 6px; padding: 0 12px; border-radius: 11px; }
+.login { gap: 9px; }
+
+@media (max-width: 360px) {
+  .gate::before { height: 100px; background-size: auto 70px; background-position: center 14px; }
+  .pad { grid-template-columns: repeat(3, 54px); gap: 9px 12px; }
+  .pad button { width: 54px; height: 54px; border-radius: 27px; }
+}
+
+/* Dock inferior e bolhas */
+.app { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+.tabbar.dock { bottom: calc(8px + env(safe-area-inset-bottom)); padding: 4px; }
+.dock-btn { height: 46px; padding: 4px 4px 5px; gap: 1px; }
+.dock-btn svg { width: 18px; height: 18px; }
+.dock-btn span { font-size: 9.5px; }
+.dock-stack { gap: 12px; }
+.dock-bubble { gap: 4px; }
+.dock-orb { width: 46px; height: 46px; }
+.dock-orb svg { width: 19px; height: 19px; }
+.dock-caption { padding: 3px 7px; font-size: 11px; }
+
+/* Zé */
+.ze-button { width: 50px; height: 50px; }
+.ze-button svg { width: 36px; height: 36px; }
+.ze-msg { padding: 8px 10px; font-size: 13.5px; }
+.ze-tips span { padding: 6px 9px; font-size: 12px; }
+.ze-form input, .ze-form button { min-height: 40px; border-radius: 11px; }
+.ze-form button { font-size: 13.5px; }
+
+/* Folhas (modais) */
+.sheet-panel { padding: 6px 16px calc(14px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; }
+.sheet-panel::before { border-radius: 22px 22px 0 0; height: 3px; }
+.sheet-handle { margin: 5px auto 10px; }
+.sheet-panel h2 { font-size: 21px; }
+.sheet-panel > p { margin-top: 6px; font-size: 13.5px; }
+.sheet-panel label { margin-top: 11px; font-size: 10px; }
+.sheet-panel textarea { min-height: 60px; padding: 10px 12px; }
+.sheet-panel label.check-row input[type="checkbox"] { width: 18px; height: 18px; }
+.sheet-panel label.check-row span { font-size: 13.5px; }
+.sheet-note { margin-top: 9px; }
+.sheet-actions { margin-top: 14px; gap: 6px; }
+.update-panel .sheet-actions { margin-top: 14px; }
+.toast { padding: 9px 13px; border-radius: 12px; font-size: 13px; bottom: calc(72px + env(safe-area-inset-bottom)); }
+
+/* Resumo / perfil */
+.app.is-resumo { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+.profile { padding: calc(16px + env(safe-area-inset-top)) 16px 40px; border-radius: 0 0 22px 22px; }
+.mark { width: 80px; height: 66px; margin: 4px auto 8px; border-radius: 16px; background-size: 64px auto; }
+.profile-name { font-size: 17px; }
+.profile-sub { margin-top: 3px; font-size: 12px; }
+.profile-sync { margin-top: 5px; font-size: 11px; }
+.verify { gap: 10px; margin: -28px 14px 12px; padding: 11px 12px; border-radius: 14px; }
+.verify-check { width: 30px; height: 30px; border-radius: 15px; flex-basis: 30px; }
+.verify strong { font-size: 14px; }
+.verify span { font-size: 12px; }
+.row { gap: 10px; min-height: 44px; padding: 6px 10px; }
+.row svg { width: 18px; height: 18px; flex-basis: 18px; }
+.row span { font-size: 14px; }
+.push-hint { margin: 0 14px 6px; font-size: 12px; }
+.stat-line { min-height: 30px; }
+.stat-line span { font-size: 13px; }
+.finance-total { font-size: 26px; }
+
+/* Atividade */
+.act-pills button { font-size: 12px; }
