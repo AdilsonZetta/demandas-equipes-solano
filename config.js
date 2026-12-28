@@ -4,7 +4,7 @@
    entrada, mas não lê nem grava a planilha.
    pushApiUrl / uploadApiUrl / vapidPublicKey: vazios por enquanto (avisos e anexos desligados). */
 window.UJUMP_CONFIG = {
-  approvalWebAppUrl: "",
+  approvalWebAppUrl: "https://script.google.com/macros/s/AKfycbyxYvDSQ7z-IrABhVR8kvSmOsJjNvl1Fq7J34RptBSGhuP1pP20TJ14rJBUw14vxKFe/exec",
   vapidPublicKey: "",
   pushApiUrl: "",
   aiApiUrl: "https://ijjhtfryawtjoxvprjix.supabase.co/functions/v1/demandas-ai",
