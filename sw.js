@@ -16,6 +16,8 @@ var SHELL_FILES = [
   "icons/icon-maskable-192.png",
   "icons/icon-maskable-512.png",
   "icons/apple-touch-icon.png",
+  "ujump-logo.png",
+  "favicon.png",
 ];
 
 var pendingSheets = Object.create(null);
