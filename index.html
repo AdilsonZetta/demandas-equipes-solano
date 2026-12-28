@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Demandas das equipes do Solano: pedidos, aprovação, painel, prazos e próximo passo.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Demandas Solano">
+  <title>Demandas Equipes Solano</title>
+  <script>
+    if (location.pathname === "/demandas-equipes-solano") {
+      location.replace("/demandas-equipes-solano/" + location.search + location.hash);
+    }
+  </script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=solano-eq-shell-v1">
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", function (event) {
+        var data = event.data || {};
+        if (data.type === "shell-update" && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: "shell-ack" });
+        }
+      });
+    }
+  </script>
+  <script>
+    try {
+      if (!JSON.parse(localStorage.getItem("solano-eq-session") || "null")) {
+      document.documentElement.classList.add("needs-login");
+    }
+  } catch (e) {
+    document.documentElement.classList.add("needs-login");
+  }
+  try {
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduceMotion && sessionStorage.getItem("solano-eq-splash") !== "1") {
+      document.documentElement.classList.add("show-splash");
+    }
+  } catch (err) { /* sem splash */ }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <div id="splash" class="splash">
+      <div class="splash-stack">
+        <div class="splash-mark" aria-hidden="true">S</div>
+        <p class="splash-word">Demandas Equipes Solano</p>
+      </div>
+    </div>
+    <header class="topbar">
+      <div class="progress" id="progress">
+        <div class="progress-meta">
+          <span id="progress-label">0 de 0</span>
+          <span>Concluídas</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+      <div class="topbar-row">
+        <div>
+          <h1 id="screen-title">Ativas</h1>
+          <p id="screen-sub" class="sub">Prazos das demandas em aberto</p>
+        </div>
+      <button id="refresh" type="button" aria-label="Atualizar">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 12a8 8 0 1 1-2.1-5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M20 4.5V9h-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      </div>
+    </header>
+
+    <div id="push-banner" class="push-banner" hidden>
+      <p id="push-banner-text">Ative as notificações para saber de novas demandas e conclusões</p>
+      <button type="button" id="push-banner-action">Ativar</button>
+    </div>
+
+    <div class="subbar" id="subbar">
+      <label class="search" id="search-wrap">
+        <span class="field-label">Buscar</span>
+        <input id="q" type="search" placeholder="ID ou demanda" autocomplete="off" enterkeyhint="search">
+      </label>
+      <p id="updated" class="updated">Carregando a planilha</p>
+    </div>
+
+    <div id="ptr" class="ptr" aria-hidden="true">Puxe para atualizar</div>
+    <div id="banner" class="banner" role="status" hidden></div>
+    <p id="hint" class="hint" hidden></p>
+    <p id="result-meta" class="result-meta" hidden></p>
+    <main id="list" class="list"></main>
+
+    <button id="ze-open" class="ze-button" type="button" hidden aria-label="Falar com o Zé">
+      <span class="ze-bob">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="34" r="20" fill="#f2f2f7"/>
+          <path d="M20 24c2-6 8-8 12-8s10 2 12 8" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"/>
+          <ellipse class="ze-eye" cx="26" cy="32" rx="2.2" ry="2.8" fill="#111"/>
+          <ellipse class="ze-eye" cx="38" cy="32" rx="2.2" ry="2.8" fill="#111"/>
+          <path d="M26 39c2.2 2.2 9.8 2.2 12 0" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span id="ze-badge" class="ze-badge" hidden>1</span>
+    </button>
+
+    <div class="dock-layer">
+      <button type="button" class="dock-backdrop" id="dock-backdrop" hidden aria-label="Fechar menu"></button>
+      <div id="dock-bubbles" class="dock-bubbles" hidden></div>
+      <nav class="tabbar dock" role="tablist" aria-label="Seções">
+        <button type="button" class="dock-btn" data-dock="demandas" aria-selected="true" aria-expanded="false" aria-label="Demandas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+          <span>Demandas</span>
+          <i class="dock-more" aria-hidden="true"></i>
+          <em class="badge-count" data-count="approval" hidden>0</em>
+        </button>
+        <button type="button" class="dock-btn" data-dock="calendario" data-filter="calendario" aria-selected="false" aria-label="Calendário">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M4 9.5h16"/></svg>
+          <span>Calendário</span>
+        </button>
+        <button type="button" class="dock-btn" data-dock="gestao" aria-selected="false" aria-expanded="false" aria-label="Gestão">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.25"/><path d="M6 9.5h.01M18 14.5h.01"/></svg>
+          <span>Gestão</span>
+          <i class="dock-more" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="dock-btn" data-dock="mais" aria-selected="false" aria-expanded="false" aria-label="Mais">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>
+          <span>Mais</span>
+          <i class="dock-more" aria-hidden="true"></i>
+        </button>
+      </nav>
+    </div>
+
+    <div id="sheet" class="sheet" hidden>
+      <button type="button" class="sheet-backdrop" id="sheet-backdrop" aria-label="Fechar"></button>
+      <form id="sheet-form" class="sheet-panel">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="sheet-title">Decisão</h2>
+        <p id="sheet-demand"></p>
+        <label id="sheet-name-wrap">Seu nome
+          <input id="sheet-name" type="text" maxlength="80" autocomplete="name" placeholder="Opcional">
+        </label>
+        <label id="sheet-comment-wrap"><span id="sheet-comment-label">Comentário</span>
+          <textarea id="sheet-comment" maxlength="2000" placeholder="Opcional"></textarea>
+        </label>
+        <p id="sheet-pin-note" class="sheet-note" hidden>O PIN deste celular será usado. <button type="button" id="sheet-pin-change" class="linkish">Trocar</button></p>
+        <label id="sheet-pin-wrap">PIN
+          <input id="sheet-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN de aprovação">
+        </label>
+        <div class="sheet-actions">
+          <button type="button" id="sheet-cancel" class="btn-quiet">Cancelar</button>
+          <button type="submit" id="sheet-ok" class="btn-approve">Confirmar</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="request-sheet" class="sheet" hidden>
+      <button type="button" class="sheet-backdrop" id="request-backdrop" aria-label="Fechar"></button>
+      <form id="request-form" class="sheet-panel">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="request-title-heading">Nova solicitação</h2>
+        <p id="request-note">O pedido vai para a aprovação do Solano e, aprovado, entra no painel da equipe.</p>
+        <label>Equipe
+          <select id="request-system">
+            <option value="">Escolha a equipe</option>
+          </select>
+        </label>
+        <label>Demanda
+          <input id="request-title" type="text" maxlength="300" required placeholder="O que precisa ser feito" autocomplete="off">
+        </label>
+        <label>Descrição
+          <textarea id="request-detail" maxlength="2000" placeholder="Opcional"></textarea>
+        </label>
+        <label>Prioridade
+          <select id="request-priority">
+            <option>Baixa</option>
+            <option selected>Média</option>
+            <option>Alta</option>
+            <option>Urgente</option>
+          </select>
+        </label>
+        <label>Prazo desejado
+          <input id="request-wanted" type="date" autocomplete="off">
+        </label>
+        <label id="request-direct-wrap" class="check-row" hidden>
+          <input id="request-direct" type="checkbox">
+          <span>Criar direto no painel (sem passar pela aprovação)</span>
+        </label>
+        <p id="request-error" class="done-attach-error" role="alert" hidden></p>
+        <div class="sheet-actions">
+          <button type="button" id="request-cancel" class="btn-quiet">Cancelar</button>
+          <button type="submit" id="request-save" class="btn-approve">Enviar</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="done-sheet" class="sheet" hidden>
+      <button type="button" class="sheet-backdrop" id="done-backdrop" aria-label="Fechar"></button>
+      <div class="sheet-panel" role="dialog" aria-labelledby="done-title">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="done-title">Concluir</h2>
+        <p id="done-demand"></p>
+        <label>Observação
+          <textarea id="done-obs" maxlength="2000" placeholder="Opcional"></textarea>
+        </label>
+        <p class="done-hint">Opcional. Se não foi feita, o motivo ajuda quem acompanha.</p>
+        <div class="done-attach">
+          <label class="field-label" for="done-file">Anexo (opcional)</label>
+          <input type="file" id="done-file" accept="image/*,application/pdf,video/*" hidden>
+          <button type="button" id="done-attach-btn" class="btn-quiet">📎 Anexar foto, PDF ou vídeo</button>
+          <div id="done-attach-info" class="done-attach-info" hidden>
+            <span id="done-attach-name"></span> · <span id="done-attach-size"></span>
+            <button type="button" id="done-attach-clear" class="btn-quiet" aria-label="Remover anexo">Remover</button>
+          </div>
+          <div id="done-attach-progress" class="done-attach-progress" hidden>
+            <div class="bar"><span id="done-attach-bar"></span></div>
+            <span id="done-attach-pct">0%</span>
+          </div>
+          <p id="done-attach-error" class="done-attach-error" role="alert" hidden></p>
+        </div>
+        <button type="button" id="done-yes" class="btn-done">Foi feita</button>
+        <button type="button" id="done-no" class="btn-not-done">Não foi feita</button>
+        <button type="button" id="done-cancel" class="btn-quiet done-cancel">Cancelar</button>
+      </div>
+    </div>
+
+    <div id="swipe-layer" class="swipe-layer" hidden>
+      <button type="button" class="swipe-close" id="swipe-close">Fechar</button>
+      <p class="field-label" id="swipe-id"></p>
+      <h2 id="swipe-heading"></h2>
+      <div class="swipe-pill" id="swipe-pill">
+        <span id="swipe-label">Deslize para concluir</span>
+        <div class="swipe-knob" id="swipe-knob" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Deslize para confirmar" tabindex="0">
+          <svg class="swipe-arrow" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <svg class="swipe-check" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 12 4 4 8-8"/></svg>
+        </div>
+      </div>
+      <button type="button" class="swipe-fallback" id="swipe-fallback">Confirmar</button>
+      <article id="receipt" class="receipt" hidden>
+        <p class="field-label">Registrado</p>
+        <h2 id="receipt-id"></h2>
+        <p id="receipt-line"></p>
+        <p id="receipt-meta"></p>
+        <button type="button" id="receipt-ok" class="btn-approve">Pronto</button>
+      </article>
+    </div>
+
+    <div id="team-sheet" class="sheet" hidden>
+      <button type="button" class="sheet-backdrop" id="team-backdrop" aria-label="Fechar"></button>
+      <form id="team-form" class="sheet-panel">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="team-heading">Nova equipe</h2>
+        <p>Equipes separam as demandas. Cada usuário pertence a uma equipe.</p>
+        <input id="team-id" type="hidden">
+        <label>Nome da equipe
+          <input id="team-name" type="text" maxlength="80" required placeholder="Ex.: Comercial" autocomplete="off">
+        </label>
+        <label>Responsável
+          <input id="team-lead" type="text" maxlength="80" placeholder="Opcional" autocomplete="off">
+        </label>
+        <label>Descrição
+          <textarea id="team-detail" maxlength="500" placeholder="Opcional"></textarea>
+        </label>
+        <label class="check-row">
+          <input id="team-active" type="checkbox" checked>
+          <span>Equipe ativa</span>
+        </label>
+        <p id="team-error" class="done-attach-error" role="alert" hidden></p>
+        <div class="sheet-actions">
+          <button type="button" id="team-cancel" class="btn-quiet">Cancelar</button>
+          <button type="submit" id="team-save" class="btn-approve">Salvar</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="user-sheet" class="sheet" hidden>
+      <button type="button" class="sheet-backdrop" id="user-backdrop" aria-label="Fechar"></button>
+      <form id="user-form" class="sheet-panel">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="user-heading">Novo usuário</h2>
+        <p>A pessoa entra no app só com o PIN de 4 números.</p>
+        <input id="user-original" type="hidden">
+        <label>Nome
+          <input id="user-name" type="text" maxlength="80" required placeholder="Nome da pessoa" autocomplete="off">
+        </label>
+        <label>PIN
+          <input id="user-pin" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Em branco: o app gera" autocomplete="off">
+        </label>
+        <label>Papel
+          <select id="user-role">
+            <option value="colaborador">Colaborador (pede e conclui)</option>
+            <option value="aprovador">Aprovador (Solano / gestão)</option>
+            <option value="leitura">Só leitura</option>
+          </select>
+        </label>
+        <label>Equipe
+          <select id="user-team">
+            <option value="">Sem equipe</option>
+          </select>
+        </label>
+        <label class="check-row">
+          <input id="user-active" type="checkbox" checked>
+          <span>Usuário ativo</span>
+        </label>
+        <p id="user-error" class="done-attach-error" role="alert" hidden></p>
+        <div class="sheet-actions">
+          <button type="button" id="user-cancel" class="btn-quiet">Cancelar</button>
+          <button type="submit" id="user-save" class="btn-approve">Salvar</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="ze-sheet" class="sheet" hidden>
+      <button type="button" class="sheet-backdrop" id="ze-backdrop" aria-label="Fechar"></button>
+      <div class="sheet-panel ze-panel" role="dialog" aria-labelledby="ze-title">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="ze-title">Zé</h2>
+        <p>Dicas do que está aberto</p>
+        <div id="ze-log" class="ze-log"></div>
+        <form id="ze-form" class="ze-form">
+          <input id="ze-input" maxlength="2000" placeholder="Pergunte ao Zé" autocomplete="off" enterkeyhint="send">
+          <button type="submit">Enviar</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="tour" class="tour" hidden>
+      <div class="tour-catch"></div>
+      <div id="tour-ring" class="tour-ring" hidden></div>
+      <div id="tour-bubble" class="tour-bubble" role="dialog" aria-labelledby="tour-title">
+        <div class="tour-ze">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="34" r="20" fill="#f2f2f7"/>
+            <path d="M20 24c2-6 8-8 12-8s10 2 12 8" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"/>
+            <ellipse class="ze-eye" cx="26" cy="32" rx="2.2" ry="2.8" fill="#111"/>
+            <ellipse class="ze-eye" cx="38" cy="32" rx="2.2" ry="2.8" fill="#111"/>
+            <path d="M26 39c2.2 2.2 9.8 2.2 12 0" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <p id="tour-count" class="tour-kicker">1/12</p>
+        </div>
+        <h2 id="tour-title">Oi, eu sou o Zé</h2>
+        <p id="tour-text"></p>
+        <div class="tour-actions">
+          <button type="button" id="tour-back" class="btn-quiet">Voltar</button>
+          <button type="button" id="tour-skip" class="btn-quiet">Pular</button>
+          <button type="button" id="tour-next" class="btn-approve">Próximo</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="update-sheet" class="sheet update-sheet" hidden>
+      <button type="button" class="sheet-backdrop" id="update-backdrop" aria-label="Depois"></button>
+      <div class="sheet-panel update-panel" role="dialog" aria-labelledby="update-title" aria-modal="true">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <p class="field-label">Demandas Equipes Solano</p>
+        <h2 id="update-title">Nova versão disponível</h2>
+        <p>Tem uma atualização do app. Toque em atualizar para carregar a versão nova.</p>
+        <div class="sheet-actions">
+          <button type="button" id="update-later" class="btn-quiet">Depois</button>
+          <button type="button" id="update-now" class="btn-approve">Atualizar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden role="status"></div>
+    <p id="live" class="sr" role="status"></p>
+  </div>
+  <noscript>
+    <p>Ative o JavaScript para ler as demandas da planilha.</p>
+  </noscript>
+  <script src="config.js?v=solano-eq-shell-v1"></script>
+  <script src="logic.js?v=solano-eq-shell-v1" defer></script>
+  <script src="app.js?v=solano-eq-shell-v1" defer></script>
+</body>
+</html>
